@@ -16,9 +16,9 @@ class MakePeer:
     PORT_RANGE = range(24201, 24300)
     OUR_ASN = 4242420893
     DOMAIN = "dn42.maiyun.me"
-    SITES = ("ca04", "jp02", "uc01")
-    SITE_HEX = MappingProxyType({"ca04": "ca04", "jp02": "aa02", "uc01": "2c01"})
-    DEFAULT_MTU = MappingProxyType({"ca04": 1420, "jp02": 1420, "uc01": 1420})
+    SITES = ("ca04", "jp02")
+    SITE_HEX = MappingProxyType({"ca04": "ca04", "jp02": "aa02"})
+    DEFAULT_MTU = MappingProxyType({"ca04": 1420, "jp02": 1420})
     BIRD_TEMPLATE = """protocol bgp {proto_name} from dnpeers {{
     neighbor {addr}%{iface} as {asn};
     bfd {bfd};
