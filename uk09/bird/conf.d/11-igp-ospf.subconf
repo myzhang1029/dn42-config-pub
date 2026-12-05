@@ -1,11 +1,11 @@
 area 0 {
-    interface "gre-????" {
+    interface "grint*" {
         type ptp;
         hello 15;
         dead 40;
         cost 30;
     };
-    interface "wginternal?" {
+    interface "wgint*" {
         type ptp;
         hello 15;
         dead 40;

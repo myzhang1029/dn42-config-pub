@@ -13,19 +13,16 @@ Type=oneshot
 RemainAfterExit=true
 EnvironmentFile=/etc/wireguard/%I.env
 
-# Config generation
-ExecStartPre=/bin/mkdir -p /var/tmp/wgconf
-ExecStartPre=/bin/sh -c 'sed "s,@PRIVATE_KEY@,$(cat /etc/wireguard/dn42.wgkey)," /etc/wireguard/%I.conf.in > /var/tmp/wgconf/%I.conf'
 # Cleanup potential partial setup
-ExecStartPre=-/usr/sbin/ip link delete %I
+ExecStartPre=-/bin/sh -c '/usr/sbin/ip link delete %I 2>/dev/null'
 
 ExecStart=/usr/sbin/ip link add %I mtu $MTU group 4242 type wireguard
 ExecStart=/usr/sbin/ip address add $OUR_v6ADDR peer $PEER_v6ADDR dev %I
 ExecStart=/bin/sh -c 'if [ -n "$OUR_v4ADDR" ]; then /usr/sbin/ip address add $OUR_v4ADDR peer $PEER_v4ADDR dev %I; fi'
-ExecStart=/usr/bin/wg setconf %I /var/tmp/wgconf/%I.conf
+ExecStart=/bin/sh -c 'sed "s,@PRIVATE_KEY@,$(cat /etc/wireguard/dn42.wgkey)," /etc/wireguard/%I.conf.in | /usr/bin/wg setconf %I /dev/stdin'
 ExecStart=/usr/sbin/ip link set %I up
 
-ExecReload=/usr/bin/wg syncconf %I /var/tmp/wgconf/%I.conf
+ExecReload=/bin/sh -c 'sed "s,@PRIVATE_KEY@,$(cat /etc/wireguard/dn42.wgkey)," /etc/wireguard/%I.conf.in | /usr/bin/wg syncconf %I /dev/stdin'
 
 ExecStop=-/usr/sbin/ip link set %I down
 ExecStop=-/usr/sbin/ip link delete %I
