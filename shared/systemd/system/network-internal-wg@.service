@@ -18,10 +18,10 @@ ExecStartPre=-/bin/sh -c '/usr/sbin/ip link delete wgint%I 2>/dev/null'
 
 ExecStart=/usr/sbin/ip link add wgint%I mtu $MTU group 4040 type wireguard
 ExecStart=/bin/sh -c 'for addr in $IFACE_ADDRS; do /usr/sbin/ip address add $addr dev wgint%I; done'
-ExecStart=/bin/sh -c 'sed "s,@PRIVATE_KEY@,$(cat /etc/wireguard/internal.wgkey)," /etc/wireguard/wgint%I.conf.in | /usr/bin/wg setconf wgint%I /dev/stdin'
+ExecStart=/bin/sh -c 'sed "s,@PRVKEY@,$(cat /etc/wireguard/internal.wgkey),;s,@PSK@,$(cat "/etc/wireguard/wgint%I.psk")," /etc/wireguard/wgint%I.conf.in | /usr/bin/wg setconf wgint%I /dev/stdin'
 ExecStart=/usr/sbin/ip link set wgint%I up
 
-ExecReload=/bin/sh -c 'sed "s,@PRIVATE_KEY@,$(cat /etc/wireguard/internal.wgkey)," /etc/wireguard/wgint%I.conf.in | /usr/bin/wg syncconf wgint%I /dev/stdin'
+ExecReload=/bin/sh -c 'sed "s,@PRVKEY@,$(cat /etc/wireguard/internal.wgkey),;s,@PSK@,$(cat "/etc/wireguard/wgint%I.psk")," /etc/wireguard/wgint%I.conf.in | /usr/bin/wg syncconf wgint%I /dev/stdin'
 
 ExecStop=-/usr/sbin/ip link set wgint%I down
 ExecStop=-/usr/sbin/ip link delete wgint%I
