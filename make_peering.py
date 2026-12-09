@@ -16,9 +16,9 @@ class MakePeer:
     PORT_RANGE = range(24201, 24300)
     OUR_ASN = 4242420893
     DOMAIN = "dn42.maiyun.me"
-    SITES = ("ca04", "jp02")
-    SITE_HEX = MappingProxyType({"ca04": "ca04", "jp02": "aa02"})
-    DEFAULT_MTU = MappingProxyType({"ca04": 1420, "jp02": 1420})
+    SITES = ("CaO", "Nh2O3")
+    DN42_NAMES = MappingProxyType({"CaO": "ca04", "Nh2O3": "jp02"})
+    DEFAULT_MTU = MappingProxyType({"CaO": 1420, "Nh2O3": 1420})
     BIRD_TEMPLATE = """protocol bgp {proto_name} from dnpeers {{
     neighbor {addr}%{iface} as {asn};
     bfd {bfd};
@@ -232,6 +232,7 @@ AllowedIPs = fe80::/64, fd00::/8, 172.31.0.0/16, 172.20.0.0/14, 10.0.0.0/8{endpo
             "You may therefore interrupt the program anytime should there be any mistake.\n"
         )
         self.answers["site"] = self._ask_site()
+        self.answers["dn42_name"] = self.DN42_NAMES[self.answers["site"]]
         self.answers["listen_port"] = str(self._ask_listen_port())
         self._print_additional_info(pre=True)
         print()
@@ -251,7 +252,7 @@ AllowedIPs = fe80::/64, fd00::/8, 172.31.0.0/16, 172.20.0.0/14, 10.0.0.0/8{endpo
         )
         self.answers["wgmtu"] = str(
             self._ask_numeric(
-                "What should the WireGuard interface's MTU be?", default=1420
+                "What should the WireGuard interface's MTU be?", default=self.DEFAULT_MTU[self.answers["site"]]
             )
         )
         print("\nNote: if the peer does not have a public endpoint, leave this blank")
@@ -374,7 +375,7 @@ AllowedIPs = fe80::/64, fd00::/8, 172.31.0.0/16, 172.20.0.0/14, 10.0.0.0/8{endpo
 
     def _print_additional_info(self, pre: bool) -> None:
         """Print node information."""
-        node_info = f"{self.answers['site']}.{self.DOMAIN}"
+        node_info = f"{self.answers['dn42_name']}.{self.DOMAIN}"
         print("\nPeering Information:")
         print(f"\tOurASN={self.OUR_ASN}")
         if not pre:
@@ -393,6 +394,8 @@ AllowedIPs = fe80::/64, fd00::/8, 172.31.0.0/16, 172.20.0.0/14, 10.0.0.0/8{endpo
                 answers = dns.resolver.resolve(node_info, "TXT")
                 for answer in answers:
                     for item in answer.strings:
+                        if item.startswith(b"v=spf1"):
+                            continue
                         print("\t" + item.decode("utf-8"))
             except dns.resolver.NoAnswer:
                 print("Could not retrieve more node information")
