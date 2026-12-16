@@ -51,6 +51,7 @@ while [ -n "$1" ]; do
             ;;
         -*)
             echo "Unknown option: $1"
+            echo "Usage: $0 [-avy] [--since=REV] [--] [name]"
             exit 2
             ;;
         *)
@@ -66,8 +67,9 @@ while [ -n "$1" ]; do
 done
 
 if [ -z "$N" ]; then
-    echo "Usage: $0 [-avy] [--since=REV] [--] name"
-    exit 2
+    h="$(hostname -s)"
+    echo "Using node name $h from hostname"
+    set_node_name "$h"
 fi
 
 find_deleted() {
