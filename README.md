@@ -18,10 +18,6 @@ ZeroTier's IPv6 range is `fdc0:d227:306:ee01::/112`.
 In general, each router gets a `/64` (in addition to the ZeroTier `/128` if there is one) for the
 host itself, and its site gets a `/56`.
 
-My personal LANs allocate from `fdc0:d227:306:be00::/56` (might use SLAAC and is IPv6-only).
-
-AS211585 IPAM is similar but not disclosed in detail.
-
 ## Firewall Design
 
 The overall idea is that all interfaces can be classified into these categories:
@@ -51,6 +47,7 @@ The input chain evaluates the following in order:
 All dn42 traffic fowards without conntrack.
 
 AS211585 traffic forwards if the source/destination is in the AS211585 address space or AS cone.
+
 ## Route Tables
 
 ### Bird Tables
@@ -66,17 +63,6 @@ Clearnet AS211585 eBGP import/export using `inet_v[46]`.
 - Table `211585` contains AS211585 eBGP routes (syncd from bird `inet_v[46]`), for devices with AS211585 connections.
 
 `nftables` controls forwarding between eBGP peers.
-
-## IGP and Babel
-Internal connections use a combination of ZeroTier, GRE, and WireGuard based on the node characteristics.
-
-Tunnel `rxcost` is 30 for GRE, 60 for Wireguard, and 100 for ZeroTier.
-We mark tunnel interfaces as `wireless` so that missing `hello`s will continuously alter the route metrics instead of cutting a node off.
-`rtt cost 96` is used to match the default of a tunnel.
-
-According to [FRR's manual](https://docs.frrouting.org/en/latest/babeld.html):
-> Specifies whether this interface is wireless, which disables a number of optimisations that are only correct on wired interfaces.
-> Specifying wireless (the default) is always correct, but may cause slower convergence and extra routing traffic.
 
 ## BGP exit policy
 These BGP local preference shift values (loosely) define the outbound routing policy:
