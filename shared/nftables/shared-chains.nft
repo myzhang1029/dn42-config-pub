@@ -11,10 +11,6 @@
 
 # Usage:
 # main.nft MUST define:
-
-# Protection sets (list of blacklisted proto/port combinations by peer address):
-# - set attacker4_by_service (type inet_proto . inet_service . ipv4_addr)
-# - set attacker6_by_service (type inet_proto . inet_service . ipv6_addr)
 #
 # Input sets (list of accepted src, proto/port, local address):
 # - set local_services_ipv4 (type ipv4_addr . inet_proto . inet_service . type ipv4_addr)
@@ -75,10 +71,6 @@ chain input {
     ct state { established, related } accept
     ct status dnat accept
     iifname "lo" accept
-
-    # Blacklist these items
-    meta l4proto . th dport . ip6 saddr @attacker6_by_service drop
-    meta l4proto . th dport . ip saddr @attacker4_by_service drop
 
     # Allow these items (traffic to allowed local services)
     ## wherever they are from

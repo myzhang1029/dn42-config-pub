@@ -37,11 +37,10 @@ Idea:
 - internal interfaces carry only both untrusted input traffic, trusted input traffic, and forwarding traffic.
 
 The input chain evaluates the following in order:
-1. Accept necessary things like ICMP and conntrack established/related.
-2. Drop blacklisted traffic
+1. Accept necessary things like ICMP and conntrack established/related
 2. Accept listed local services
-3. Accept routing traffic on internal interfaces, peering traffic, and dn42 internal services (`chain input_dn42`).
-4. Accept things local to this machine (`chain input_machdep`).
+3. Accept routing traffic on internal interfaces, peering traffic, and dn42 internal services (`chain input_dn42`)
+4. Accept things local to this machine (`chain input_machdep`)
 
 ### Forward Chain
 All dn42 traffic fowards without conntrack.
