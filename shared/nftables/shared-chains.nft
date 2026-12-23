@@ -38,30 +38,10 @@
 define internal_ifgroup = 4040
 define dn42_ifgroup = 4242
 define inet_ifgroup = 211585
-
-set dn42_self_ipv4_prefix {
-    type ipv4_addr
-    flags interval
-    elements = { 172.23.6.160/27 }
-}
-
-set dn42_self_ipv6_prefix {
-    type ipv6_addr
-    flags interval
-    elements = { fdc0:d227:306::/48 }
-}
-
-set inet_routed_ipv4_prefix {
-    type ipv4_addr
-    flags interval
-    elements = { 44.30.70.0/24 }
-}
-
-set inet_routed_ipv6_prefix {
-    type ipv6_addr
-    flags interval
-    elements = { 2001:67c:878::/48, 2a0f:6282:2100::/44, 2602:f92a:1316::/48 }
-}
+define dn42_self_ipv4_prefix = 172.23.6.160/27
+define dn42_self_ipv6_prefix = fdc0:d227:306::/48
+define inet_routed_ipv4_prefix = { 44.30.70.0/24 }
+define inet_routed_ipv6_prefix = { 2001:67c:878::/48, 2a0f:6282:2100::/44, 2602:f92a:1316::/48 }
 
 ### Common chains
 
@@ -123,10 +103,10 @@ chain forward {
     iifgroup { $dn42_ifgroup, $internal_ifgroup } oifgroup { $dn42_ifgroup, $internal_ifgroup } accept
 
     # AS211585
-    iifgroup { $inet_ifgroup, $internal_ifgroup } ip6 daddr @inet_routed_ipv6_prefix accept
-    oifgroup { $inet_ifgroup, $internal_ifgroup } ip6 saddr @inet_routed_ipv6_prefix accept
-    iifgroup { $inet_ifgroup, $internal_ifgroup } ip daddr @inet_routed_ipv4_prefix accept
-    oifgroup { $inet_ifgroup, $internal_ifgroup } ip saddr @inet_routed_ipv4_prefix accept
+    iifgroup { $inet_ifgroup, $internal_ifgroup } ip6 daddr $inet_routed_ipv6_prefix accept
+    oifgroup { $inet_ifgroup, $internal_ifgroup } ip6 saddr $inet_routed_ipv6_prefix accept
+    iifgroup { $inet_ifgroup, $internal_ifgroup } ip daddr $inet_routed_ipv4_prefix accept
+    oifgroup { $inet_ifgroup, $internal_ifgroup } ip saddr $inet_routed_ipv4_prefix accept
 
     # On upstream, LAN, and internal interfaces, accept link-local ssh to help recovery from misconfiguration
     iifgroup != { $inet_ifgroup, $dn42_ifgroup } ip6 saddr fe80::/64 tcp dport ssh counter accept
@@ -182,9 +162,9 @@ chain _input_cf {
 
 chain _input_internal {
     ip6 saddr fe80::/64 ip6 daddr ff02::5 meta l4proto ospf accept
-    ip saddr @dn42_self_ipv4_prefix ip daddr 224.0.0.5 ip protocol ospf accept
-    ip saddr @inet_routed_ipv4_prefix ip daddr 224.0.0.5 ip protocol ospf accept
-    ip6 saddr @dn42_self_ipv6_prefix meta l4proto . th dport { tcp . bgp, udp . bfd-multi-ctl } accept
+    ip saddr $dn42_self_ipv4_prefix ip daddr 224.0.0.5 ip protocol ospf accept
+    ip saddr $inet_routed_ipv4_prefix ip daddr 224.0.0.5 ip protocol ospf accept
+    ip6 saddr $dn42_self_ipv6_prefix meta l4proto . th dport { tcp . bgp, udp . bfd-multi-ctl } accept
     # bird-lgproxy
     ip6 saddr { fdc0:d227:306:ee01::1, fdc0:d227:306:ca04::1 } tcp dport 8000 accept
 }
